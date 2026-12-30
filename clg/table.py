@@ -112,11 +112,14 @@ def init(args, **kwargs):
 
 class Row:
     def __init__(self, *cells):
-        self.cells = cells
+        # A header can be passed as a whole row or inside a row.
+        self.cells = tuple(cell for item in cells
+                           for cell in (item.cells if isinstance(item, Header) else (item,)))
 
 class Header(Row):
     def __init__(self, *cells):
-        Row.__init__(self, *cells)
+        super().__init__(*(cell if isinstance(cell, Cell) else Cell(cell)
+                           for cell in cells))
 
 class Cell:
     def __init__(self, text, **kwargs):
